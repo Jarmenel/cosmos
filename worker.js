@@ -1,7 +1,6 @@
-// worker.js — Cloudflare Worker для «Чертог» (API + раздача R2).
-// Вставляется в Cloudflare Dashboard → Workers → новый Worker.
-// Привязки (Bindings): DB = D1, BUCKET = R2.
-// Размещение: wrangler deploy или вставка кода в Dashboard.
+// worker.js — Cloudflare Worker для «Чертог» (API + картинки в D1).
+// Привязки (Bindings): DB = D1 (только база, без R2).
+// Картинки хранятся в таблице files как base64.
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -20,14 +19,22 @@ export default {
     }
 
     try {
-      // === Раздача файлов из R2 ===
+      // === Раздача файлов из D1 (base64) ===
       const imgMatch = path.match(/^\/img\/(.+)$/);
       if (imgMatch && method === 'GET') {
-        const key = imgMatch[1];
-        const obj = await env.BUCKET.get(key);
-        if (!obj) return new Response('Not found', { status: 404 });
-        const headers = { 'Content-Type': contentType(key), 'Cache-Control': 'public, max-age=31536000, immutable' };
-        return new Response(obj.body, { headers });
+        const key = decodeURIComponent(imgMatch[1]);
+        const row = await env.DB.prepare('SELECT content_type, data FROM files WHERE name = ?').bind(key).first();
+        if (!row) return new Response('Not found', { status: 404 });
+        // Декодируем base64 в бинарный ответ
+        const binaryStr = atob(row.data);
+        const bytes = new Uint8Array(binaryStr.length);
+        for (let i = 0; i < binaryStr.length; i++) bytes[i] = binaryStr.charCodeAt(i);
+        return new Response(bytes, {
+          headers: {
+            'Content-Type': row.content_type || 'image/webp',
+            'Cache-Control': 'public, max-age=31536000, immutable',
+          },
+        });
       }
 
       // === Публичные маршруты ===
@@ -178,6 +185,14 @@ export default {
       // Удалить образ
       if (editMatch && method === 'DELETE') {
         const id = parseInt(editMatch[1]);
+        // Удаляем связанную картинку из files
+        const imgRow = await env.DB.prepare('SELECT image_url FROM images WHERE id = ?').bind(id).first();
+        if (imgRow && imgRow.image_url) {
+          const fName = imgRow.image_url.split('/img/').pop();
+          if (fName) {
+            await env.DB.prepare('DELETE FROM files WHERE name = ?').bind(decodeURIComponent(fName)).run();
+          }
+        }
         await env.DB.prepare('DELETE FROM images WHERE id = ?').bind(id).run();
         return json({ ok: true });
       }
@@ -199,25 +214,35 @@ export default {
         return json({ ok: true });
       }
 
-      // Загрузить файл в R2
+      // Загрузить файл в D1 (base64)
       if (path === '/api/admin/upload' && method === 'POST') {
         const formData = await request.formData();
         const file = formData.get('file');
         if (!file) return jsonErr('Нет файла', 400);
         const ext = (file.name || '').split('.').pop() || 'webp';
         const name = 'img_' + Date.now() + '.' + ext;
-        await env.BUCKET.put(name, file.stream(), {
-          httpMetadata: { contentType: file.type || contentType(name) },
-        });
+        // Читаем файл в ArrayBuffer → base64
+        const buf = await file.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        let binary = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        const base64 = btoa(binary);
+        const ct = file.type || contentType(name);
+        await env.DB.prepare(
+          'INSERT INTO files (name, content_type, data, size) VALUES (?, ?, ?, ?)'
+        ).bind(name, ct, base64, bytes.length).run();
         const publicUrl = (env.WORKER_URL || '') + '/img/' + name;
         return json({ url: publicUrl, path: name });
       }
 
-      // Удалить файл из R2
+      // Удалить файл из D1
       const fileMatch = path.match(/^\/api\/admin\/file\/(.+)$/);
       if (fileMatch && method === 'DELETE') {
         const fileName = decodeURIComponent(fileMatch[1]);
-        await env.BUCKET.delete(fileName);
+        await env.DB.prepare('DELETE FROM files WHERE name = ?').bind(fileName).run();
         return json({ ok: true });
       }
 
