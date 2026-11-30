@@ -197,6 +197,7 @@
       state.images = rows || [];
       renderGrid();
       updateSaleCounter();
+      numberTicker();
       magicCards();
     } catch (e) {
       toast('Не удалось загрузить каталог: ' + (e.message || e), 'error');
@@ -312,7 +313,7 @@
         requestAnimationFrame(frame);
       });
     }, { threshold: 0.5 });
-    tickers.forEach(function (t) { io.observe(t); });
+    tickers.forEach(function (t) { t._ticked = false; io.observe(t); });
   }
 
   // ---- MagicUI: Magic Card pointer tracking ----
