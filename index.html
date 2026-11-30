@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Чертог — авторские образы для Neverlands</title>
-  <meta name="description" content="Чертог — авторские образы для персонажей браузерной MMORPG Neverlands. Купить авторский образ.">
+  <title>Vector — 3D образы для Neverlands</title>
+  <meta name="description" content="Vector — 3D авторские образы для персонажей браузерной MMORPG Neverlands. Купить авторский образ.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
@@ -17,14 +17,14 @@
   <!-- ===================== Шапка ===================== -->
   <header class="site-header">
     <div class="header-inner">
-      <a href="#top" class="brand" aria-label="Чертог">
+      <a href="#top" class="brand" aria-label="Vector">
         <!-- Эмблема: руна в круге -->
         <svg class="brand-emblem" viewBox="0 0 32 32" aria-hidden="true">
           <circle cx="16" cy="16" r="14" class="em-circle"/>
           <path d="M16 6 L21 16 L16 26 L11 16 Z" class="em-rune"/>
           <circle cx="16" cy="16" r="4.5" class="em-inner"/>
         </svg>
-        <span class="brand-name" data-site="siteName">Чертог</span>
+        <span class="brand-name" data-site="siteName">Vector</span>
       </a>
       <nav class="site-nav" aria-label="Основная навигация">
         <a href="#catalog" class="nav-link">Каталог</a>
@@ -36,27 +36,10 @@
 
   <!-- ===================== Hero ===================== -->
   <section id="top" class="hero">
-    <!-- Декоративный фон: руны -->
-    <div class="hero-runes" aria-hidden="true">
-      <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice">
-        <g class="rune-field" opacity="0.06">
-          <use href="#rune1" x="80" y="80"/>
-          <use href="#rune2" x="220" y="200"/>
-          <use href="#rune3" x="460" y="60"/>
-          <use href="#rune1" x="720" y="240"/>
-          <use href="#rune2" x="900" y="80"/>
-          <use href="#rune3" x="1060" y="320"/>
-          <use href="#rune1" x="160" y="440"/>
-          <use href="#rune2" x="520" y="500"/>
-          <use href="#rune3" x="820" y="460"/>
-        </g>
-        <defs>
-          <path id="rune1" d="M0 0 L0 60 M0 0 L20 30 M0 60 L20 30"/>
-          <path id="rune2" d="M0 0 L20 60 M20 0 L0 60 M10 0 L10 60"/>
-          <path id="rune3" d="M0 0 L20 0 M0 60 L20 60 M10 0 L10 60 M0 30 L20 30"/>
-        </defs>
-      </svg>
-    </div>
+    <!-- Meteors (MagicUI) -->
+    <div class="meteors-container" id="meteorsContainer" aria-hidden="true"></div>
+    <!-- Dot pattern фон -->
+    <div class="dot-pattern" aria-hidden="true"></div>
     <div class="hero-content">
       <div class="hero-emblem-wrap" aria-hidden="true">
         <svg class="hero-emblem" viewBox="0 0 120 120">
@@ -67,16 +50,49 @@
           <path d="M60 48 L66 60 L60 72 L54 60 Z" class="em-rune"/>
         </svg>
       </div>
-      <h1 class="hero-title" data-site="tagline">Образы для Neverlands</h1>
-      <p class="hero-subtitle" data-site="subtitle">Авторские образы для твоего персонажа</p>
-      <a href="#catalog" class="btn btn-primary hero-btn">Смотреть коллекцию</a>
+      <h1 class="hero-title">
+        <span class="vector-lines-wrap" id="vectorLinesWrap">
+          <span class="aurora-text" data-site="siteName">Vector</span>
+        </span>
+      </h1>
+      <p class="hero-subtitle" data-site="tagline">3D образы для Neverlands</p>
+      <a href="#catalog" class="btn btn-primary hero-btn btn-shimmer">Смотреть коллекцию</a>
+
+      <!-- Stats: Telegram + В продаже -->
+      <div class="stats-row">
+        <div class="stat stat-telegram">
+          <a href="https://t.me/Shipa_i" target="_blank" rel="noopener" class="stat-tg-link">
+            <svg class="stat-tg-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21.9 4.3L2.9 11.6c-1 .4-1 1.8.1 2.1l4.8 1.5 1.8 5.7c.3.8 1.3 1 1.9.4l2.7-2.5 4.8 3.5c.7.5 1.7.1 1.9-.7l3.4-16.2c.2-1-.8-1.8-1.8-1.4z" fill="currentColor"/>
+            </svg>
+            <span class="stat-tg-text">Telegram для заказа</span>
+          </a>
+        </div>
+        <div class="stat">
+          <div class="stat-num" data-ticker="58" data-suffix="">0</div>
+          <div class="stat-label">В продаже</div>
+        </div>
+      </div>
     </div>
   </section>
+
+  <!-- ===================== Marquee (MagicUI) ===================== -->
+  <div class="marquee-section" aria-hidden="true">
+    <div class="marquee" id="marquee">
+      <span class="marquee-item">3D образы</span>
+      <span class="marquee-item">Магические</span>
+      <span class="marquee-item">Воинские</span>
+      <span class="marquee-item">Редкие</span>
+      <span class="marquee-item">Авторские работы</span>
+      <span class="marquee-item">Для Neverlands</span>
+      <span class="marquee-item">Уникальный стиль</span>
+    </div>
+  </div>
 
   <!-- ===================== Каталог ===================== -->
   <section id="catalog" class="section">
     <div class="section-inner">
-      <h2 class="section-title">Каталог образов</h2>
+      <h2 class="section-title"><span class="shiny-text">Каталог образов</span></h2>
       <div class="section-divider" aria-hidden="true">
         <svg viewBox="0 0 200 12"><path d="M0 6 H80 M120 6 H200" class="div-line"/><path d="M100 1 L104 6 L100 11 L96 6 Z" class="div-diamond"/></svg>
       </div>
@@ -120,12 +136,12 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-brand">
-        <span class="footer-name" data-site="siteName">Чертог</span>
+        <span class="footer-name" data-site="siteName">Vector</span>
         <p class="footer-contact">Связь: <a id="footerTelegram" class="footer-link" href="#" target="_blank" rel="noopener">Telegram</a></p>
       </div>
       <p class="footer-disclaimer">Проект независимый, не является официальным сайтом Neverlands и не связан с администрацией игры. Все образы — авторские работы.</p>
       <!-- Копирайт: 3 быстрых клика → вход админа -->
-      <p id="footerCopy" class="footer-copy" title="© 2025 Чертог" tabindex="0">© 2025 Чертог. Авторские образы.</p>
+      <p id="footerCopy" class="footer-copy" title="© 2025 Vector" tabindex="0">© 2025 Vector. Авторские образы.</p>
     </div>
   </footer>
 
