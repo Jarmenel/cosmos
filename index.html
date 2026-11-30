@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Чертог — авторские образы для Neverlands</title>
+  <meta name="description" content="Чертог — авторские образы для персонажей браузерной MMORPG Neverlands. Купить авторский образ.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <!-- SVG-эмблема в виде fav-иконки -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230f0e0d' stroke='%23bfa06a' stroke-width='1.5'/%3E%3Cpath d='M16 7 L20 16 L16 25 L12 16 Z' fill='none' stroke='%23bfa06a' stroke-width='1.5'/%3E%3C/svg%3E">
+</head>
+<body>
+
+  <!-- ===================== Шапка ===================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand" aria-label="Чертог">
+        <!-- Эмблема: руна в круге -->
+        <svg class="brand-emblem" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="14" class="em-circle"/>
+          <path d="M16 6 L21 16 L16 26 L11 16 Z" class="em-rune"/>
+          <circle cx="16" cy="16" r="4.5" class="em-inner"/>
+        </svg>
+        <span class="brand-name" data-site="siteName">Чертог</span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="#catalog" class="nav-link">Каталог</a>
+        <a href="#about" class="nav-link">Об авторе</a>
+        <button type="button" id="adminBtnTop" class="nav-admin" hidden>Админ</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================== Hero ===================== -->
+  <section id="top" class="hero">
+    <!-- Декоративный фон: руны -->
+    <div class="hero-runes" aria-hidden="true">
+      <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice">
+        <g class="rune-field" opacity="0.06">
+          <use href="#rune1" x="80" y="80"/>
+          <use href="#rune2" x="220" y="200"/>
+          <use href="#rune3" x="460" y="60"/>
+          <use href="#rune1" x="720" y="240"/>
+          <use href="#rune2" x="900" y="80"/>
+          <use href="#rune3" x="1060" y="320"/>
+          <use href="#rune1" x="160" y="440"/>
+          <use href="#rune2" x="520" y="500"/>
+          <use href="#rune3" x="820" y="460"/>
+        </g>
+        <defs>
+          <path id="rune1" d="M0 0 L0 60 M0 0 L20 30 M0 60 L20 30"/>
+          <path id="rune2" d="M0 0 L20 60 M20 0 L0 60 M10 0 L10 60"/>
+          <path id="rune3" d="M0 0 L20 0 M0 60 L20 60 M10 0 L10 60 M0 30 L20 30"/>
+        </defs>
+      </svg>
+    </div>
+    <div class="hero-content">
+      <div class="hero-emblem-wrap" aria-hidden="true">
+        <svg class="hero-emblem" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="54" class="em-circle"/>
+          <circle cx="60" cy="60" r="44" class="em-inner" opacity="0.5"/>
+          <path d="M60 22 L74 60 L60 98 L46 60 Z" class="em-rune"/>
+          <circle cx="60" cy="60" r="18" class="em-inner"/>
+          <path d="M60 48 L66 60 L60 72 L54 60 Z" class="em-rune"/>
+        </svg>
+      </div>
+      <h1 class="hero-title" data-site="tagline">Образы для Neverlands</h1>
+      <p class="hero-subtitle" data-site="subtitle">Авторские образы для твоего персонажа</p>
+      <a href="#catalog" class="btn btn-primary hero-btn">Смотреть коллекцию</a>
+    </div>
+  </section>
+
+  <!-- ===================== Каталог ===================== -->
+  <section id="catalog" class="section">
+    <div class="section-inner">
+      <h2 class="section-title">Каталог образов</h2>
+      <div class="section-divider" aria-hidden="true">
+        <svg viewBox="0 0 200 12"><path d="M0 6 H80 M120 6 H200" class="div-line"/><path d="M100 1 L104 6 L100 11 L96 6 Z" class="div-diamond"/></svg>
+      </div>
+
+      <!-- Фильтры -->
+      <div class="filters" id="filters" role="toolbar" aria-label="Фильтры по категориям">
+        <button type="button" class="filter-btn is-active" data-filter="all">Все</button>
+        <!-- кнопки категорий вставляются app.js -->
+      </div>
+
+      <!-- Сетка -->
+      <div id="grid" class="grid" aria-live="polite">
+        <!-- карточки вставляются app.js -->
+      </div>
+
+      <!-- Пустое состояние -->
+      <p id="emptyState" class="empty-state" hidden>Пока нет образов в этой категории.</p>
+    </div>
+  </section>
+
+  <!-- ===================== Об авторе ===================== -->
+  <section id="about" class="section section-alt">
+    <div class="section-inner">
+      <h2 class="section-title">Об авторе</h2>
+      <div class="section-divider" aria-hidden="true">
+        <svg viewBox="0 0 200 12"><path d="M0 6 H80 M120 6 H200" class="div-line"/><path d="M100 1 L104 6 L100 11 L96 6 Z" class="div-diamond"/></svg>
+      </div>
+      <div class="about-wrap">
+        <div class="about-avatar" id="aboutAvatarWrap">
+          <img id="aboutAvatar" class="about-avatar-img" alt="Аватар автора" hidden>
+          <div class="about-avatar-placeholder" aria-hidden="true">
+            <svg viewBox="0 0 64 64"><circle cx="32" cy="24" r="10" class="em-rune"/><path d="M14 56 q18 -24 36 0" class="em-rune"/></svg>
+          </div>
+        </div>
+        <p id="aboutText" class="about-text">Художник, создающий авторские образы для персонажей Neverlands.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Подвал ===================== -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="footer-name" data-site="siteName">Чертог</span>
+        <p class="footer-contact">Связь: <a id="footerTelegram" class="footer-link" href="#" target="_blank" rel="noopener">Telegram</a></p>
+      </div>
+      <p class="footer-disclaimer">Проект независимый, не является официальным сайтом Neverlands и не связан с администрацией игры. Все образы — авторские работы.</p>
+      <!-- Копирайт: 3 быстрых клика → вход админа -->
+      <p id="footerCopy" class="footer-copy" title="© 2025 Чертог" tabindex="0">© 2025 Чертог. Авторские образы.</p>
+    </div>
+  </footer>
+
+  <!-- ===================== Модалка образа ===================== -->
+  <div id="modal" class="modal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" id="modalClose" aria-label="Закрыть">×</button>
+      <img id="modalImg" class="modal-img" alt="">
+      <div class="modal-info">
+        <span id="modalStatus" class="status-badge"></span>
+        <h3 id="modalTitle" class="modal-title"></h3>
+        <p id="modalDesc" class="modal-desc"></p>
+        <div class="modal-bottom">
+          <span id="modalPrice" class="modal-price"></span>
+          <a id="modalBuy" class="btn btn-primary" href="#" target="_blank" rel="noopener">Связаться с автором</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== Админ-логин + первичная настройка (скрытые) ===================== -->
+  <div id="loginModal" class="modal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="modal-backdrop" id="loginBackdrop"></div>
+    <div class="modal-dialog modal-sm">
+      <button type="button" class="modal-close" id="loginClose" aria-label="Закрыть">×</button>
+
+      <!-- Форма входа -->
+      <h3 id="loginTitle" class="modal-title">Вход в панель администратора</h3>
+      <form id="loginForm" class="admin-form">
+        <label class="field">
+          <span class="field-label">Email</span>
+          <input type="email" id="loginEmail" class="field-input" required autocomplete="email">
+        </label>
+        <label class="field">
+          <span class="field-label">Пароль</span>
+          <input type="password" id="loginPassword" class="field-input" required autocomplete="current-password">
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Войти</button>
+        <p id="loginError" class="error-msg" hidden></p>
+      </form>
+
+      <!-- Форма первичной настройки (если админа ещё нет) -->
+      <form id="setupForm" class="admin-form" hidden>
+        <h3 class="modal-title">Создать пароль администратора</h3>
+        <p class="modal-desc" style="margin-bottom:16px">Это первая настройка. Придумайте email и пароль для входа в панель управления.</p>
+        <label class="field">
+          <span class="field-label">Email</span>
+          <input type="email" id="setupEmail" class="field-input" required autocomplete="email">
+        </label>
+        <label class="field">
+          <span class="field-label">Пароль (≥ 6 символов)</span>
+          <input type="password" id="setupPassword" class="field-input" required autocomplete="new-password" minlength="6">
+        </label>
+        <label class="field">
+          <span class="field-label">Повторите пароль</span>
+          <input type="password" id="setupPassword2" class="field-input" required autocomplete="new-password">
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Создать администратора</button>
+        <p id="setupError" class="error-msg" hidden></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== Админ-панель ===================== -->
+  <div id="adminPanel" class="admin-panel" hidden>
+    <div class="admin-inner">
+      <div class="admin-head">
+        <h2 class="admin-title">Панель управления</h2>
+        <div class="admin-actions">
+          <button type="button" id="adminAdd" class="btn btn-primary btn-sm">+ Добавить образ</button>
+          <button type="button" id="adminSettings" class="btn btn-ghost btn-sm">Настройки</button>
+          <button type="button" id="adminExit" class="btn btn-ghost btn-sm">Выйти</button>
+        </div>
+      </div>
+
+      <!-- Список образов -->
+      <div id="adminList" class="admin-list">
+        <p class="admin-loading">Загрузка…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== Форма редактирования образа ===================== -->
+  <div id="editModal" class="modal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-backdrop" id="editBackdrop"></div>
+    <div class="modal-dialog modal-md">
+      <button type="button" class="modal-close" id="editClose" aria-label="Закрыть">×</button>
+      <h3 id="editModalTitle" class="modal-title">Новый образ</h3>
+      <form id="editForm" class="admin-form">
+        <label class="field">
+          <span class="field-label">Название</span>
+          <input type="text" id="editTitle" class="field-input" required>
+        </label>
+        <label class="field">
+          <span class="field-label">Описание</span>
+          <textarea id="editDesc" class="field-input field-area" rows="3"></textarea>
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Цена</span>
+            <input type="text" id="editPrice" class="field-input" placeholder="например: 500 ₽">
+          </label>
+          <label class="field">
+            <span class="field-label">Категория</span>
+            <select id="editCategory" class="field-input"></select>
+          </label>
+          <label class="field">
+            <span class="field-label">Статус</span>
+            <select id="editStatus" class="field-input"></select>
+          </label>
+        </div>
+        <div class="field">
+          <span class="field-label">Изображение</span>
+          <div class="image-upload">
+            <div id="editImgPreview" class="image-preview">
+              <span class="image-preview-ph">Не выбрано</span>
+            </div>
+            <div class="image-actions">
+              <input type="file" id="editFile" accept="image/*" class="field-file">
+              <button type="button" id="editClearImg" class="btn btn-ghost btn-sm">Убрать</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Сохранить</button>
+          <p id="editError" class="error-msg" hidden></p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== Настройки сайта ===================== -->
+  <div id="settingsModal" class="modal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-backdrop" id="settingsBackdrop"></div>
+    <div class="modal-dialog modal-md">
+      <button type="button" class="modal-close" id="settingsClose" aria-label="Закрыть">×</button>
+      <h3 id="settingsTitle" class="modal-title">Настройки сайта</h3>
+      <form id="settingsForm" class="admin-form">
+        <label class="field">
+          <span class="field-label">Текст «Об авторе»</span>
+          <textarea id="setAbout" class="field-input field-area" rows="4"></textarea>
+        </label>
+        <label class="field">
+          <span class="field-label">Telegram username (без @)</span>
+          <input type="text" id="setTelegram" class="field-input">
+        </label>
+        <div class="field">
+          <span class="field-label">Аватар автора</span>
+          <div class="image-upload">
+            <div id="setAvatarPreview" class="image-preview image-preview-sm">
+              <span class="image-preview-ph">Не выбран</span>
+            </div>
+            <div class="image-actions">
+              <input type="file" id="setAvatarFile" accept="image/*" class="field-file">
+              <button type="button" id="setAvatarClear" class="btn btn-ghost btn-sm">Убрать</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Сохранить</button>
+          <p id="setError" class="error-msg" hidden></p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Тосты -->
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <!-- ===================== Скрипты ===================== -->
+  <script src="config.js"></script>
+  <script src="api-client.js"></script>
+  <script src="app.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
