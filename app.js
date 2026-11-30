@@ -236,16 +236,113 @@
     });
   }
 
+  // ---- MagicUI: Meteors ----
+  function makeMeteors() {
+    var c = $('meteorsContainer');
+    if (!c) return;
+    var count = 16;
+    for (var i = 0; i < count; i++) {
+      var m = document.createElement('div');
+      m.className = 'meteor';
+      m.style.left = (Math.random() * 100) + '%';
+      m.style.setProperty('--delay', (Math.random() * 3) + 's');
+      m.style.setProperty('--duration', (2 + Math.random() * 6) + 's');
+      m.style.setProperty('--rot', '-215deg');
+      c.appendChild(m);
+    }
+  }
+
+  // ---- MagicUI: Vector Lines (вместо sparkles) ----
+  function makeVectorLines() {
+    var wrap = $('vectorLinesWrap');
+    if (!wrap) return;
+    var count = 12;
+    for (var i = 0; i < count; i++) {
+      var line = document.createElement('div');
+      line.className = 'vector-line';
+      var angle = Math.random() * 360;
+      var len = 40 + Math.random() * 80;
+      var dist = 60 + Math.random() * 120;
+      var life = 2 + Math.random() * 3;
+      var delay = Math.random() * 4;
+      line.style.setProperty('--angle', angle + 'deg');
+      line.style.setProperty('--len', len + 'px');
+      line.style.setProperty('--dist', dist + 'px');
+      line.style.setProperty('--life', life + 's');
+      line.style.setProperty('--delay', delay + 's');
+      line.style.width = len + 'px';
+      wrap.appendChild(line);
+    }
+  }
+
+  // ---- MagicUI: Number Ticker ----
+  function numberTicker() {
+    var tickers = document.querySelectorAll('[data-ticker]');
+    if (!tickers.length || !('IntersectionObserver' in window)) {
+      // Fallback: just set the value
+      tickers.forEach(function (el) {
+        el.textContent = el.dataset.ticker + (el.dataset.suffix || '');
+      });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting || entry.target._ticked) return;
+        entry.target._ticked = true;
+        var el = entry.target;
+        var target = parseInt(el.dataset.ticker, 10);
+        var suffix = el.dataset.suffix || '';
+        var start = performance.now();
+        var dur = 2000;
+        function frame(now) {
+          var t = Math.min(1, (now - start) / dur);
+          var ease = 1 - Math.pow(1 - t, 3);
+          el.textContent = Math.round(target * ease) + suffix;
+          if (t < 1) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      });
+    }, { threshold: 0.5 });
+    tickers.forEach(function (t) { io.observe(t); });
+  }
+
+  // ---- MagicUI: Magic Card pointer tracking ----
+  function magicCards() {
+    var cards = document.querySelectorAll('.card');
+    cards.forEach(function (card) {
+      card.addEventListener('pointermove', function (e) {
+        var r = card.getBoundingClientRect();
+        card.style.setProperty('--x', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--y', (e.clientY - r.top) + 'px');
+      });
+      card.addEventListener('pointerleave', function () {
+        card.style.setProperty('--x', '50%');
+        card.style.setProperty('--y', '50%');
+      });
+    });
+  }
+
+  // ---- MagicUI: Marquee (duplicate content for seamless loop) ----
+  function marquee() {
+    var m = $('marquee');
+    if (m) m.innerHTML += m.innerHTML;
+  }
+
   // ---- Init ----
   document.addEventListener('DOMContentLoaded', function () {
+    makeMeteors();
+    makeVectorLines();
+    numberTicker();
+    marquee();
     applyConfigTexts();
     buildFilters();
     setupAdminTrigger();
     if (API) {
       loadSettings();
-      loadImages();
+      loadImages().then(magicCards);
     } else {
       toast('api-client.js не загружен — каталог недоступен.', 'error');
+      magicCards();
     }
   });
 })(typeof window !== 'undefined' ? window : this);
