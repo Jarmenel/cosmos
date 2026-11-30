@@ -9,8 +9,8 @@ window.CONFIG = {
   telegram: 'Shipa_i',
 
   // Тексты сайта
-  siteName: 'Чертог',
-  tagline: 'Образы для легенд Neverlands',
+  siteName: 'Vector',
+  tagline: '3D образы для Neverlands',
   subtitle: 'Авторские образы для твоего персонажа',
 
   // Категории каталога
