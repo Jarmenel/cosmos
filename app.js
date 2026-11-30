@@ -1,0 +1,251 @@
+// app.js — публичный UI: каталог, карточки, модалка, фильтры.
+// Зависит от window.API (api-client.js) и window.CONFIG (config.js).
+(function (global) {
+  'use strict';
+
+  var CFG = global.CONFIG || {};
+  var API = global.API;
+
+  var state = {
+    images: [],
+    settings: {},
+    currentFilter: 'all'
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function toast(msg, kind) {
+    var t = el('div', 'toast' + (kind ? ' ' + kind : ''), esc(msg));
+    $('toasts').appendChild(t);
+    setTimeout(function () {
+      t.style.opacity = '0';
+      t.style.transition = 'opacity 0.4s';
+      setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 400);
+    }, 3200);
+  }
+  global.toast = toast;
+
+  function catLabel(id) {
+    var cats = CFG.categories || [];
+    for (var i = 0; i < cats.length; i++) if (cats[i].id === id) return cats[i].label;
+    return id;
+  }
+  function statusInfo(id) {
+    var sts = CFG.statuses || [];
+    for (var i = 0; i < sts.length; i++) if (sts[i].id === id) return sts[i];
+    return { label: id, cls: '' };
+  }
+
+  // ---- Фильтры ----
+  function buildFilters() {
+    var wrap = $('filters');
+    (CFG.categories || []).forEach(function (c) {
+      var b = el('button', 'filter-btn', esc(c.label));
+      b.setAttribute('data-filter', c.id);
+      b.addEventListener('click', function () { applyFilter(c.id); });
+      wrap.appendChild(b);
+    });
+  }
+
+  function applyFilter(cat) {
+    state.currentFilter = cat;
+    var btns = document.querySelectorAll('.filter-btn');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('is-active', btns[i].getAttribute('data-filter') === cat);
+    }
+    renderGrid();
+  }
+  global.applyFilter = applyFilter;
+
+  function filteredImages() {
+    if (state.currentFilter === 'all') return state.images;
+    return state.images.filter(function (im) { return im.category === state.currentFilter; });
+  }
+
+  function renderGrid() {
+    var grid = $('grid');
+    var empty = $('emptyState');
+    grid.innerHTML = '';
+    var list = filteredImages();
+    if (!list.length) {
+      empty.hidden = false;
+      return;
+    }
+    empty.hidden = true;
+    list.forEach(function (im, idx) { grid.appendChild(renderCard(im, idx)); });
+  }
+
+  function renderCard(im, idx) {
+    var card = el('div', 'card');
+    card.style.animationDelay = (idx * 0.04) + 's';
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', 'Открыть образ ' + esc(im.title));
+
+    var imgWrap = el('div', 'card-image');
+    if (im.image_url) {
+      var img = document.createElement('img');
+      img.loading = 'lazy';
+      img.alt = esc(im.title);
+      img.src = im.image_url;
+      imgWrap.appendChild(img);
+    } else {
+      imgWrap.appendChild(el('div', 'card-image-ph', '✦'));
+    }
+    var si = statusInfo(im.status);
+    imgWrap.appendChild(el('span', 'status-badge ' + si.cls + ' card-status', esc(si.label)));
+
+    var body = el('div', 'card-body');
+    body.appendChild(el('div', 'card-title', esc(im.title)));
+    if (im.description) body.appendChild(el('div', 'card-desc', esc(im.description)));
+    var bottom = el('div', 'card-bottom');
+    if (im.price) bottom.appendChild(el('span', 'card-price', esc(im.price)));
+    bottom.appendChild(el('span', 'card-more', 'Подробнее'));
+    body.appendChild(bottom);
+
+    card.appendChild(imgWrap);
+    card.appendChild(body);
+    card.addEventListener('click', function () { openModal(im); });
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(im); }
+    });
+    return card;
+  }
+
+  function openModal(im) {
+    $('modalImg').src = im.image_url || '';
+    $('modalImg').alt = im.title || '';
+    $('modalTitle').textContent = im.title || '';
+    $('modalDesc').textContent = im.description || '';
+    $('modalPrice').textContent = im.price || '';
+    var si = statusInfo(im.status);
+    var sb = $('modalStatus');
+    sb.className = 'status-badge ' + si.cls;
+    sb.textContent = si.label;
+    var tg = CFG.telegram || '';
+    var msg = 'Здравствуйте! Хочу приобрести образ «' + (im.title || '') + '»';
+    var buy = $('modalBuy');
+    if (tg) {
+      buy.href = 'https://t.me/' + tg + '?message=' + encodeURIComponent(msg);
+      buy.textContent = (im.status === 'sold') ? 'Связаться с автором' : 'Купить';
+    } else {
+      buy.removeAttribute('href');
+      buy.textContent = 'Контакт не задан';
+    }
+    $('modal').hidden = false;
+    $('modal').setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  global.openModal = openModal;
+
+  function closeModal() {
+    $('modal').hidden = true;
+    $('modal').setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  $('modalClose').addEventListener('click', closeModal);
+  $('modalBackdrop').addEventListener('click', closeModal);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !$('modal').hidden) closeModal();
+  });
+
+  // ---- Настройки → public ----
+  function applySettings(s) {
+    state.settings = s || {};
+    if (s.about_text) $('aboutText').textContent = s.about_text;
+    if (s.telegram_link) {
+      var ft = $('footerTelegram');
+      ft.href = 'https://t.me/' + s.telegram_link;
+      ft.textContent = '@' + s.telegram_link;
+    }
+    if (s.avatar_url) {
+      var av = $('aboutAvatar');
+      av.src = s.avatar_url;
+      av.hidden = false;
+      var ph = $('aboutAvatarWrap').querySelector('.about-avatar-placeholder');
+      if (ph) ph.style.display = 'none';
+    }
+    if (s.site_title) document.title = s.site_title + ' — авторские образы для Neverlands';
+  }
+  global.applySettings = applySettings;
+  global.getSettings = function () { return state.settings; };
+
+  // ---- Загрузка данных ----
+  async function loadImages() {
+    if (!API) return;
+    try {
+      var rows = await API.getImages();
+      state.images = rows || [];
+      renderGrid();
+    } catch (e) {
+      toast('Не удалось загрузить каталог: ' + (e.message || e), 'error');
+    }
+  }
+  global.loadImages = loadImages;
+  global.getImages = function () { return state.images; };
+  global.setImages = function (arr) { state.images = arr; renderGrid(); };
+
+  async function loadSettings() {
+    if (!API) return;
+    try {
+      var s = await API.getSettings();
+      applySettings(s || {});
+    } catch (e) { /* тихо */ }
+  }
+  global.loadSettings = loadSettings;
+
+  // ---- Тексты из CONFIG ----
+  function applyConfigTexts() {
+    ['siteName', 'tagline', 'subtitle'].forEach(function (k) {
+      var els = document.querySelectorAll('[data-site="' + k + '"]');
+      for (var i = 0; i < els.length; i++) if (CFG[k]) els[i].textContent = CFG[k];
+    });
+    if (CFG.telegram) {
+      var ft = $('footerTelegram');
+      ft.href = 'https://t.me/' + CFG.telegram;
+      ft.textContent = '@' + CFG.telegram;
+    }
+  }
+
+  // ---- Триггер админ-логина: 3 клика по копирайту ----
+  var clickCount = 0;
+  var clickTimer = null;
+  function setupAdminTrigger() {
+    var copy = $('footerCopy');
+    if (!copy) return;
+    copy.addEventListener('click', function () {
+      clickCount++;
+      if (clickTimer) clearTimeout(clickTimer);
+      clickTimer = setTimeout(function () { clickCount = 0; }, 1200);
+      if (clickCount >= 3) {
+        clickCount = 0;
+        if (global.openLogin) global.openLogin();
+      }
+    });
+  }
+
+  // ---- Init ----
+  document.addEventListener('DOMContentLoaded', function () {
+    applyConfigTexts();
+    buildFilters();
+    setupAdminTrigger();
+    if (API) {
+      loadSettings();
+      loadImages();
+    } else {
+      toast('api-client.js не загружен — каталог недоступен.', 'error');
+    }
+  });
+})(typeof window !== 'undefined' ? window : this);
