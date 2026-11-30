@@ -720,6 +720,240 @@ img { max-width: 100%; display: block; }
 .toast.ok    { border-left-color: var(--st-sale); }
 @keyframes toastIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
 
+/* ===================== MagicUI эффекты ===================== */
+
+/* ── Dot Pattern фон (MagicUI: dot-pattern, CSS-only) ── */
+.dot-pattern {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(191,160,106,0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+}
+
+/* ── Meteors (MagicUI: meteors, CSS-only) ── */
+.meteors-container {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.meteor {
+  position: absolute;
+  top: -10px;
+  width: 2px;
+  height: 2px;
+  background: var(--gold-bright);
+  border-radius: 50%;
+  box-shadow: 0 0 6px 1px rgba(212,184,131,0.5);
+  animation: meteor var(--duration) linear var(--delay) infinite;
+}
+.meteor::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(to right, rgba(212,184,131,0.6), transparent);
+  transform: translateY(-50%) rotate(-215deg);
+  transform-origin: left center;
+}
+@keyframes meteor {
+  0%   { transform: rotate(var(--rot)) translateX(0); opacity: 0; }
+  10%  { opacity: 1; }
+  70%  { opacity: 1; }
+  100% { transform: rotate(var(--rot)) translateX(-600px); opacity: 0; }
+}
+
+/* ── Vector Lines (вместо sparkles — уходящие линии) ── */
+.vector-lines-wrap {
+  position: relative;
+  display: inline-block;
+}
+.vector-line {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--len);
+  height: 1px;
+  background: linear-gradient(to right, rgba(212,184,131,0.7), transparent);
+  transform-origin: left center;
+  transform: rotate(var(--angle)) translateX(0);
+  animation: vector-shoot var(--life) ease-out var(--delay) infinite;
+  pointer-events: none;
+}
+@keyframes vector-shoot {
+  0%   { opacity: 0; transform: rotate(var(--angle)) translateX(0) scaleX(0.3); }
+  20%  { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--angle)) translateX(var(--dist)) scaleX(1); }
+}
+
+/* ── Aurora Text (MagicUI: aurora-text, CSS-only) ── */
+.aurora-text {
+  background: linear-gradient(135deg, var(--gold), var(--wine), var(--bronze), var(--gold-bright), var(--gold));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: aurora 8s ease-in-out infinite alternate;
+}
+@keyframes aurora {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ── Shimmer Button (MagicUI: shimmer-button, CSS-only) ── */
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.btn-shimmer::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: conic-gradient(from calc(270deg - 0.05rad), transparent 0, rgba(212,184,131,0.4) 0.05rad, transparent 0.05rad);
+  animation: shimmer-slide 3s ease-in-out infinite alternate, spin-around 6s infinite linear;
+  filter: blur(6px);
+  z-index: -1;
+}
+@keyframes shimmer-slide { to { transform: translate(calc(100cqw - 100%), 0); } }
+@keyframes spin-around {
+  0%   { transform: rotate(0); }
+  15%,35% { transform: rotate(90deg); }
+  65%,85% { transform: rotate(270deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* ── Stats row ── */
+.stats-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 64px;
+  margin-top: 48px;
+  flex-wrap: wrap;
+}
+.stat { text-align: center; }
+.stat-num {
+  font-family: 'Cinzel', serif;
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.stat-label {
+  font-size: 0.8rem;
+  color: var(--text-mute);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 6px;
+}
+
+/* Telegram stat */
+.stat-telegram { display: flex; align-items: center; }
+.stat-tg-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-beige);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.stat-tg-link:hover { color: var(--gold-bright); }
+.stat-tg-icon {
+  width: 40px;
+  height: 40px;
+  color: var(--gold);
+  filter: drop-shadow(0 0 8px rgba(191,160,106,0.3));
+  transition: filter 0.3s, color 0.3s;
+}
+.stat-tg-link:hover .stat-tg-icon {
+  color: var(--gold-bright);
+  filter: drop-shadow(0 0 14px rgba(212,184,131,0.6));
+}
+.stat-tg-text {
+  font-family: 'Cinzel', serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--gold-bright);
+}
+
+/* ── Marquee (MagicUI: marquee, CSS-only) ── */
+.marquee-section {
+  padding: 32px 0;
+  overflow: hidden;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-alt);
+}
+.marquee {
+  display: flex;
+  gap: 2rem;
+  --duration: 40s;
+  --gap: 2rem;
+  animation: marquee var(--duration) linear infinite;
+  width: max-content;
+}
+.marquee:hover { animation-play-state: paused; }
+.marquee-item {
+  font-family: 'Cinzel', serif;
+  font-size: 1.2rem;
+  color: var(--bronze);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+.marquee-item::after { content: '✦'; color: var(--gold); font-size: 0.85rem; }
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(calc(-100% - var(--gap))); }
+}
+
+/* ── Shiny Text (MagicUI: animated-shiny-text, CSS-only) ── */
+.shiny-text {
+  background: linear-gradient(to right, var(--text-gold) 20%, var(--gold-bright) 50%, var(--text-gold) 80%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shiny 6s linear infinite;
+}
+@keyframes shiny {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* ── Magic Card (MagicUI: magic-card, JS+CSS) — применяется к .card ── */
+.card {
+  position: relative;
+  background:
+    radial-gradient(200px circle at var(--x,50%) var(--y,50%), rgba(191,160,106,0.1), transparent 70%),
+    var(--card);
+}
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  background: radial-gradient(280px circle at var(--x,50%) var(--y,50%), rgba(212,184,131,0.12), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+  z-index: 1;
+}
+.card:hover::after { opacity: 1; }
+
 /* ===================== Адаптивность ===================== */
 @media (max-width: 1100px) {
   .grid { grid-template-columns: repeat(3, 1fr); }
@@ -736,6 +970,8 @@ img { max-width: 100%; display: block; }
   .about-wrap { flex-direction: column; align-items: center; text-align: center; }
   .modal-dialog { max-width: 96vw; }
   .modal-info, .admin-form { padding: 18px 18px 22px; }
+  .stats-row { gap: 32px; }
+  .stat-num { font-size: 2rem; }
 }
 
 @media (max-width: 480px) {
