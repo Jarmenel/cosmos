@@ -3,7 +3,7 @@
 window.CONFIG = {
   // URL Cloudflare Worker (API). Получишь после создания Worker в Dashboard.
   // Например: 'https://chertog.<твой-subdomain>.workers.dev'
-  apiUrl: 'https://YOUR_WORKER.workers.dev',
+  apiUrl: 'https://chertog-api.jarmenel.workers.dev',
 
   // Telegram username без @. Кнопка «Купить» откроет t.me/<username>?message=...
   telegram: 'Shipa_i',
