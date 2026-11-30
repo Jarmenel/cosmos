@@ -47,16 +47,8 @@
     return { label: id, cls: '' };
   }
 
-  // ---- Фильтры ----
-  function buildFilters() {
-    var wrap = $('filters');
-    (CFG.categories || []).forEach(function (c) {
-      var b = el('button', 'filter-btn', esc(c.label));
-      b.setAttribute('data-filter', c.id);
-      b.addEventListener('click', function () { applyFilter(c.id); });
-      wrap.appendChild(b);
-    });
-  }
+  // ---- Фильтры (удалены — показываем все образы) ----
+  function buildFilters() { /* без категорий */ }
 
   function applyFilter(cat) {
     state.currentFilter = cat;
@@ -89,9 +81,6 @@
   function renderCard(im, idx) {
     var card = el('div', 'card');
     card.style.animationDelay = (idx * 0.04) + 's';
-    card.setAttribute('tabindex', '0');
-    card.setAttribute('role', 'button');
-    card.setAttribute('aria-label', 'Открыть образ ' + esc(im.title));
 
     var imgWrap = el('div', 'card-image');
     if (im.image_url) {
@@ -103,22 +92,32 @@
     } else {
       imgWrap.appendChild(el('div', 'card-image-ph', '✦'));
     }
-    var si = statusInfo(im.status);
-    imgWrap.appendChild(el('span', 'status-badge ' + si.cls + ' card-status', esc(si.label)));
 
     var body = el('div', 'card-body');
     body.appendChild(el('div', 'card-title', esc(im.title)));
-    if (im.description) body.appendChild(el('div', 'card-desc', esc(im.description)));
-    var bottom = el('div', 'card-bottom');
-    if (im.price) bottom.appendChild(el('span', 'card-price', esc(im.price)));
-    bottom.appendChild(el('span', 'card-more', 'Подробнее'));
-    body.appendChild(bottom);
+
+    // Кнопка "Купить" — ссылка на Telegram
+    var tg = CFG.telegram || (state.settings && state.settings.telegram_link) || '';
+    var btn = document.createElement('a');
+    btn.className = 'btn btn-primary btn-buy';
+    btn.textContent = 'Купить';
+    if (tg) {
+      var msg = 'Здравствуйте! Хочу приобрести образ «' + (im.title || '') + '»';
+      btn.href = 'https://t.me/' + tg + '?message=' + encodeURIComponent(msg);
+      btn.target = '_blank';
+      btn.rel = 'noopener';
+    } else {
+      btn.classList.add('disabled');
+      btn.textContent = 'Контакт не задан';
+    }
+    body.appendChild(btn);
 
     card.appendChild(imgWrap);
     card.appendChild(body);
-    card.addEventListener('click', function () { openModal(im); });
-    card.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(im); }
+    card.addEventListener('click', function (e) {
+      // Не открывать модалку при клике на кнопку
+      if (e.target.closest('.btn-buy')) return;
+      openModal(im);
     });
     return card;
   }
@@ -183,12 +182,22 @@
   global.getSettings = function () { return state.settings; };
 
   // ---- Загрузка данных ----
+  function updateSaleCounter() {
+    var counter = document.querySelector('[data-ticker]');
+    if (!counter) return;
+    var onSale = state.images.filter(function (im) { return im.status === 'sale'; }).length;
+    counter.textContent = onSale;
+    counter.dataset.ticker = onSale;
+  }
+
   async function loadImages() {
     if (!API) return;
     try {
       var rows = await API.getImages();
       state.images = rows || [];
       renderGrid();
+      updateSaleCounter();
+      magicCards();
     } catch (e) {
       toast('Не удалось загрузить каталог: ' + (e.message || e), 'error');
     }
@@ -339,10 +348,9 @@
     setupAdminTrigger();
     if (API) {
       loadSettings();
-      loadImages().then(magicCards);
+      loadImages();
     } else {
       toast('api-client.js не загружен — каталог недоступен.', 'error');
-      magicCards();
     }
   });
 })(typeof window !== 'undefined' ? window : this);
