@@ -317,16 +317,28 @@
         status: $('editStatus').value
       };
 
-      // Если выбран новый файл — загрузить в R2
+      // Если выбран новый файл — загрузить
       if (editing._file) {
-        var blob = await compressImage(editing._file, CFG.imageMaxSize || 1200, CFG.imageQuality || 0.85);
-        if (blob.size > (CFG.imageMaxBytes || 50 * 1024 * 1024)) {
-          err.textContent = 'Файл слишком большой даже после сжатия';
-          err.hidden = false; return;
+        var isGif = editing._file.type === 'image/gif' || /\.gif$/i.test(editing._file.name);
+        if (isGif) {
+          // GIF загружаем как есть — без конвертации (canvas убивает анимацию)
+          var fobj = new File([editing._file], 'img_' + Date.now() + '.gif', { type: 'image/gif' });
+          if (fobj.size > (CFG.imageMaxBytes || 50 * 1024 * 1024)) {
+            err.textContent = 'Файл слишком большой (лимит 50 МБ)';
+            err.hidden = false; return;
+          }
+          var r = await API.uploadFile(fobj);
+          data.image_url = r.url;
+        } else {
+          var blob = await compressImage(editing._file, CFG.imageMaxSize || 1200, CFG.imageQuality || 0.85);
+          if (blob.size > (CFG.imageMaxBytes || 50 * 1024 * 1024)) {
+            err.textContent = 'Файл слишком большой даже после сжатия';
+            err.hidden = false; return;
+          }
+          var fobj = new File([blob], 'img.webp', { type: 'image/webp' });
+          var r = await API.uploadFile(fobj);
+          data.image_url = r.url;
         }
-        var fobj = new File([blob], 'img.webp', { type: 'image/webp' });
-        var r = await API.uploadFile(fobj);
-        data.image_url = r.url;
         // Удалить старый файл
         if (editing.id && editing.imageUrl && String(editing.imageUrl).match(/\/img\/(.+)$/)) {
           try { await API.removeFile(RegExp.$1); } catch (e) {}
