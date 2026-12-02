@@ -292,16 +292,36 @@ img { max-width: 100%; display: block; }
 }
 
 .card {
+  position: relative;
   background: transparent;
   border: none;
   border-radius: 0;
   overflow: visible;
-  cursor: pointer;
+  cursor: default;
   transition: transform 0.3s;
   animation: fadeUp 0.5s ease both;
 }
 .card:hover {
   transform: translateY(-4px);
+}
+
+/* MagicUI-style рамка */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm, 8px);
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(191,160,106,0.25), rgba(139,115,85,0.08), rgba(191,160,106,0.25));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  transition: background 0.3s;
+  z-index: 0;
+}
+.card:hover::before {
+  background: linear-gradient(135deg, rgba(191,160,106,0.6), rgba(191,160,106,0.15), rgba(191,160,106,0.6));
 }
 
 @keyframes fadeUp {
@@ -323,10 +343,8 @@ img { max-width: 100%; display: block; }
   width: auto;
   height: auto;
   object-fit: contain;
-  transition: transform 0.4s;
   display: block;
 }
-.card:hover .card-image img { transform: scale(1.04); }
 
 .card-image-ph {
   width: 100%;
