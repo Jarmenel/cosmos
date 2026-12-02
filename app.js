@@ -114,11 +114,6 @@
 
     card.appendChild(imgWrap);
     card.appendChild(body);
-    card.addEventListener('click', function (e) {
-      // Не открывать модалку при клике на кнопку
-      if (e.target.closest('.btn-buy')) return;
-      openModal(im);
-    });
     return card;
   }
 
